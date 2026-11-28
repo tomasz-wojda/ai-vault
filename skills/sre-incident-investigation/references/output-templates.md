@@ -35,7 +35,12 @@ Use the shortest template that communicates the current state. During an active 
 - Go/No-go: <READY|READY WITH CONDITIONS|NOT READY> — <reason>
 - Status:
 - Severity:
-- Start/detection/recovery times (UTC):
+- Outage start (UTC): <YYYY-MM-DDTHH:MMZ|unknown|pending>
+- Detected (UTC): <YYYY-MM-DDTHH:MMZ|unknown|pending>
+- Mitigated (UTC): <YYYY-MM-DDTHH:MMZ|unknown|pending>
+- Outage end (UTC): <YYYY-MM-DDTHH:MMZ|unknown|pending>
+- Incident end (UTC): <YYYY-MM-DDTHH:MMZ|unknown|pending>
+- Exit criteria: <SLI condition and stable window | pending>
 - Affected service/environment:
 - User/business impact:
 - Root-cause status and confidence:
@@ -76,8 +81,8 @@ Use the shortest template that communicates the current state. During an active 
 Recommended combination:
 
 ### 7.2 Plan
-| Priority | Action | Category | Evidence link | Owner | Risk / approval | Success / rollback criteria |
-|---|---|---|---|---|---|---|
+| Priority | Action | Category | Reach | Evidence link | Owner | Ticket | Risk / approval | Success / rollback criteria |
+|---|---|---|---|---|---|---|---|---|
 
 IMPLEMENTATION CHECKLIST:
 1.
@@ -100,9 +105,19 @@ IMPLEMENTATION CHECKLIST:
 
 ## RCA summary for a wider audience
 
+Written to `incidents/<key>/postmortem.md` at VERIFIED, in blameless wording: systems and conditions are causes, people are not.
+
 ```markdown
+### Postmortem trigger check
+- Triggers met: <user-visible downtime beyond threshold | data loss | on-call intervention (rollback, restart, reroute) | resolution time above threshold | detected manually or by ticket | none>
+- Postmortem: <required | not required> — <reason>
+
 ### What happened
 <Plain-language description of the user-visible failure and its duration.>
+
+### Impact on SLO
+- SLO: <target, window and SLI | none defined>
+- Error budget consumed: <error_budget.py output | n/a — reason>
 
 ### Why it happened
 <Specific technical mechanism. State certainty honestly.>
@@ -111,10 +126,15 @@ IMPLEMENTATION CHECKLIST:
 <Contributing conditions and propagation mechanisms.>
 
 ### How it was detected and mitigated
-<Detection, response, and recovery timeline.>
+<Detection, response, and recovery timeline, with the lifecycle_metrics.py durations.>
+
+### Lessons learned
+- What went well:
+- What went wrong:
+- Where we got lucky:
 
 ### What will prevent recurrence
-<Owned, prioritized corrective/preventive/detection actions.>
+<Owned, prioritized corrective/preventive/detection actions, each with its Reach and Ticket.>
 ```
 
 ## Evidence wording

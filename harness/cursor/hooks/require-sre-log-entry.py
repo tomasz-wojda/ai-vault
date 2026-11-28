@@ -19,6 +19,12 @@ def needs_entry(state: dict | None) -> bool:
     return not sre.log_grew(state)
 
 
+def report_failures(state: dict | None) -> dict[str, list[str]]:
+    if state is None or not state.get("invoked") or state.get("waived"):
+        return {}
+    return sre.all_report_failures(state)
+
+
 def main() -> int:
     payload = json.load(sys.stdin)
     conversation_id, generation_id = sre.require_ids(payload)
@@ -29,10 +35,15 @@ def main() -> int:
         if int(payload.get("loop_count") or 0) > 0:
             print("{}")
             return 0
-        if not needs_entry(sre.load_generation(conversation_id, generation_id)):
-            print("{}")
+        state = sre.load_generation(conversation_id, generation_id)
+        if needs_entry(state):
+            print(json.dumps({"followup_message": sre.followup_message()}))
             return 0
-        print(json.dumps({"followup_message": sre.followup_message()}))
+        failures = report_failures(state)
+        if failures:
+            print(json.dumps({"followup_message": sre.report_followup_message(failures)}))
+            return 0
+        print("{}")
         return 0
     finally:
         sre.generation_path(conversation_id, generation_id).unlink(

@@ -2,6 +2,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -167,6 +168,98 @@ class SreLogHookTest(unittest.TestCase):
         self.prompt()
         self.assertEqual({}, self.stop())
         self.assertIsNone(self.state())
+
+    def install_checker(self) -> None:
+        scripts = ROOT / "skills" / "sre-incident-investigation" / "scripts"
+        target = self.workspace / sre.CHECKER
+        target.parent.mkdir(parents=True)
+        for name in ("check_report.py", "lifecycle_metrics.py"):
+            shutil.copy(scripts / name, target.parent / name)
+
+    def write_report(self, key: str, text: str) -> None:
+        report = self.workspace / "incidents" / key / "report.md"
+        report.parent.mkdir(parents=True)
+        report.write_text(text, encoding="utf-8")
+
+    def append_entry(self, key: str) -> None:
+        with (self.workspace / sre.LOG_NAME).open("a", encoding="utf-8") as handle:
+            handle.write(
+                f"--- 2026-11-28T21:00 ---\nINCIDENT {key} | prod | api | Ticket: {key}\n"
+            )
+
+    def test_stop_with_invalid_report_requests_fix(self):
+        self.install_checker()
+        self.write_report("KD-1", "# Incident\n")
+        self.invoke()
+        self.append_entry("KD-1")
+        message = self.stop()["followup_message"]
+        self.assertTrue(message.startswith(sre.FOLLOWUP_PREFIX))
+        self.assertIn("`incidents/KD-1/report.md`", message)
+        self.assertIn("Report state", message)
+        self.assertIn("check_report.py", message)
+
+    def test_stop_with_valid_report_is_quiet(self):
+        self.install_checker()
+        self.write_report("KD-1", VALID_REPORT)
+        self.invoke()
+        self.append_entry("KD-1")
+        self.assertEqual({}, self.stop())
+
+    def test_stop_without_checker_is_quiet(self):
+        self.write_report("KD-1", "# Incident\n")
+        self.invoke()
+        self.append_entry("KD-1")
+        self.assertEqual({}, self.stop())
+
+    def test_stop_with_missing_report_requests_fix(self):
+        self.install_checker()
+        self.invoke()
+        self.append_entry("KD-2")
+        message = self.stop()["followup_message"]
+        self.assertIn("`incidents/KD-2/report.md`: report.md is missing", message)
+
+    def test_stop_with_invalid_report_after_waiver_is_quiet(self):
+        self.install_checker()
+        self.write_report("KD-1", "# Incident\n")
+        self.invoke()
+        self.append_entry("KD-1")
+        self.run_hook(
+            response_hook,
+            self.payload(text=f"Skill edited. {sre.WAIVER}"),
+        )
+        self.assertEqual({}, self.stop())
+
+
+VALID_REPORT = """# Incident investigation — KD-1
+
+## 1. Executive summary
+- Report state: RESEARCH
+- Go/No-go: NOT READY — research
+- Outage start (UTC): unknown
+- Detected (UTC): 2026-11-28T20:00Z
+- Mitigated (UTC): pending
+- Outage end (UTC): pending
+- Incident end (UTC): pending
+- Exit criteria: pending
+
+## 2. Architecture and failure path
+
+## 3. Timeline (UTC)
+
+## 4. Evidence
+
+## 5. Hypotheses and tests
+
+## 6. Root-cause assessment
+- Root cause (undetermined): not established
+- Trigger (undetermined; none): not established
+
+## 7. Remediation
+
+## 8. Recovery verification
+
+## 9. Open questions and next actions
+"""
 
 
 if __name__ == "__main__":

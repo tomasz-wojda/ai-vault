@@ -17,6 +17,12 @@ PLAN_READY = """# Incident investigation — KD-1234 checkout errors
 - Go/No-go: READY — every blocking validation passed
 - Status: recurring
 - Severity: unassigned
+- Outage start (UTC): 2026-11-20T13:05Z
+- Detected (UTC): 2026-11-20T13:10Z
+- Mitigated (UTC): pending
+- Outage end (UTC): pending
+- Incident end (UTC): pending
+- Exit criteria: 5xx below 0.1% for 30 minutes
 
 ## 2. Architecture and failure path
 - Verified components/edges: ingress -> checkout-api
@@ -51,9 +57,9 @@ PLAN_READY = """# Incident investigation — KD-1234 checkout errors
 Recommended combination: O1.
 
 ### 7.2 Plan
-| Priority | Action | Category | Evidence link | Owner | Risk / approval | Success / rollback criteria |
-|---|---|---|---|---|---|---|
-| 1 | Restore pool size | corrective | E1 | team | low / required | 5xx below 0.1% / revert |
+| Priority | Action | Category | Reach | Evidence link | Owner | Ticket | Risk / approval | Success / rollback criteria |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Restore pool size | corrective | one-off | E1 | team | to file | low / required | 5xx below 0.1% / revert |
 
 IMPLEMENTATION CHECKLIST:
 1. Request approval and MODE: EXECUTE; restore the pool size.
@@ -174,6 +180,57 @@ class CheckReportTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("Blocking must be yes or no", stderr)
         self.assertIn("Status must be pending|passed|failed|waived", stderr)
+
+    def test_missing_lifecycle_line_invalid(self):
+        self.assert_invalid(
+            RESEARCH_ONLY.replace("- Outage end (UTC): pending\n", ""),
+            "section 1 must contain '- Outage end (UTC)",
+        )
+
+    def test_research_with_pending_exit_criteria_valid(self):
+        self.assert_valid(
+            RESEARCH_ONLY.replace("5xx below 0.1% for 30 minutes", "pending"), "RESEARCH"
+        )
+
+    def test_plan_ready_with_pending_exit_criteria_invalid(self):
+        self.assert_invalid(
+            PLAN_READY.replace("5xx below 0.1% for 30 minutes", "pending"),
+            "Exit criteria",
+        )
+
+    def test_old_plan_header_invalid(self):
+        self.assert_invalid(
+            PLAN_READY.replace("| Category | Reach | Evidence link | Owner | Ticket |", "| Category | Evidence link | Owner |"),
+            "7.2 header must be '| Priority | Action | Category | Reach |",
+        )
+
+    def test_invalid_reach_invalid(self):
+        self.assert_invalid(
+            PLAN_READY.replace("| one-off |", "| local |"),
+            "7.2 row '1' Reach must be one-off or platform",
+        )
+
+    def test_empty_ticket_invalid(self):
+        self.assert_invalid(
+            PLAN_READY.replace("| to file |", "|  |"),
+            "7.2 row '1' Ticket must not be empty",
+        )
+
+    def test_verified_with_pending_timestamps_invalid(self):
+        verified = PLAN_READY.replace("Report state: PLAN-READY", "Report state: VERIFIED")
+        code, _, stderr = self.run_main(verified)
+        self.assertEqual(code, 2)
+        for field in ("Mitigated", "Outage end", "Incident end"):
+            self.assertIn(f"VERIFIED requires a timestamp for '{field}'", stderr)
+
+    def test_verified_with_timestamps_valid(self):
+        verified = (
+            PLAN_READY.replace("Report state: PLAN-READY", "Report state: VERIFIED")
+            .replace("- Mitigated (UTC): pending", "- Mitigated (UTC): 2026-11-20T13:40Z")
+            .replace("- Outage end (UTC): pending", "- Outage end (UTC): 2026-11-20T13:45Z")
+            .replace("- Incident end (UTC): pending", "- Incident end (UTC): 2026-11-20T14:20Z")
+        )
+        self.assert_valid(verified, "VERIFIED")
 
 
 if __name__ == "__main__":

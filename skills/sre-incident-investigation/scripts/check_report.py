@@ -7,6 +7,8 @@ import re
 import sys
 from pathlib import Path
 
+from lifecycle_metrics import lifecycle_violations
+
 HEADINGS = (
     "## 1. Executive summary",
     "## 2. Architecture and failure path",
@@ -48,6 +50,18 @@ TRIGGER = re.compile(rf"^- Trigger \(({LABELS}); (direct|correlational|none)\): 
 OPTIONS = "### 7.1 Options"
 PLAN = "### 7.2 Plan"
 VALIDATION = "### 7.3 Pre-EXECUTE validation"
+PLAN_HEADER = (
+    "Priority",
+    "Action",
+    "Category",
+    "Reach",
+    "Evidence link",
+    "Owner",
+    "Ticket",
+    "Risk / approval",
+    "Success / rollback criteria",
+)
+REACH_VALUES = ("one-off", "platform")
 VALIDATION_HEADER = (
     "ID",
     "Unproven",
@@ -175,17 +189,36 @@ def options_violations(lines: list[str], state: str) -> list[str]:
     return []
 
 
+def plan_table_violations(plan: list[str]) -> list[str]:
+    table = table_rows(plan)
+    if not table or tuple(table[0]) != PLAN_HEADER:
+        return [f"7.2 header must be '| {' | '.join(PLAN_HEADER)} |'"]
+    violations = []
+    for row in table[1:]:
+        if len(row) != len(PLAN_HEADER):
+            violations.append(f"7.2 row '{row[0]}' must have {len(PLAN_HEADER)} cells")
+            continue
+        if row[3] not in REACH_VALUES:
+            violations.append(
+                f"7.2 row '{row[0]}' Reach must be {' or '.join(REACH_VALUES)}"
+            )
+        if not row[6]:
+            violations.append(f"7.2 row '{row[0]}' Ticket must not be empty")
+    return violations
+
+
 def plan_violations(lines: list[str], state: str) -> list[str]:
     if state not in STATES[2:]:
         return []
     plan = section_text(lines, PLAN)
     if plan is None:
         return [f"section '{PLAN}' is required from PLAN-READY on"]
+    violations = plan_table_violations(plan)
     if CHECKLIST not in plan or not any(
         CHECKLIST_ITEM.match(line) for line in plan[plan.index(CHECKLIST) + 1:]
     ):
-        return [f"7.2 Plan needs '{CHECKLIST}' with at least one numbered step"]
-    return []
+        violations.append(f"7.2 Plan needs '{CHECKLIST}' with at least one numbered step")
+    return violations
 
 
 def validation_rows(lines: list[str]) -> tuple[list[list[str]] | None, list[str]]:
@@ -258,6 +291,7 @@ def validate_report(text: str) -> tuple[str | None, list[str]]:
         return None, ["report is empty"]
     lines = text.splitlines()
     state, violations = state_violations(lines)
+    violations += lifecycle_violations(section_text(lines, HEADINGS[0]) or [], state)
     violations += heading_violations(lines)
     violations += root_cause_violations(lines)
     if state:

@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import re
+import subprocess
+import sys
 from pathlib import Path
 
 from handoff_common import read_state, require_ids, workspace_roots, write_state
@@ -14,6 +17,10 @@ SKILL_SUFFIX = f"{SKILL_NAME}/SKILL.md"
 LOG_NAME = "SRE.log"
 FOLLOWUP_PREFIX = "SRE log (R-31):"
 WAIVER = "No SRE log entry needed."
+CHECKER = Path("repos/ai-vault/skills/sre-incident-investigation/scripts/check_report.py")
+CHECKER_TIMEOUT = 30
+INCIDENT_KEY = re.compile(r"^INCIDENT (\S+) ", re.MULTILINE)
+INVALID_PREFIX = "invalid: "
 
 
 def generation_path(conversation_id: str, generation_id: str) -> Path:
@@ -64,6 +71,70 @@ def log_grew(state: dict) -> bool:
     baseline = state.get("baseline") or {}
     current = log_sizes([Path(root) for root in baseline])
     return any(current[root] > int(size) for root, size in baseline.items())
+
+
+def appended_keys(state: dict) -> dict[str, list[str]]:
+    keys = {}
+    for root, size in (state.get("baseline") or {}).items():
+        path = Path(root) / LOG_NAME
+        if not path.is_file():
+            continue
+        with path.open("rb") as handle:
+            handle.seek(int(size))
+            added = handle.read().decode("utf-8", errors="replace")
+        found = list(dict.fromkeys(INCIDENT_KEY.findall(added)))
+        if found:
+            keys[root] = found
+    return keys
+
+
+def report_failures(root: str, keys: list[str]) -> dict[str, list[str]]:
+    checker = Path(root) / CHECKER
+    if not checker.is_file():
+        return {}
+    failures = {}
+    for key in keys:
+        report = Path("incidents") / key / "report.md"
+        if not (Path(root) / report).is_file():
+            failures[report.as_posix()] = ["report.md is missing"]
+            continue
+        try:
+            result = subprocess.run(
+                [sys.executable, str(checker), "--report", str(Path(root) / report)],
+                capture_output=True,
+                text=True,
+                timeout=CHECKER_TIMEOUT,
+            )
+        except (OSError, subprocess.SubprocessError) as error:
+            failures[report.as_posix()] = [f"check_report.py did not run: {error}"]
+            continue
+        if result.returncode != 0:
+            failures[report.as_posix()] = [
+                line.removeprefix(INVALID_PREFIX)
+                for line in result.stderr.splitlines()
+                if line.strip()
+            ] or [f"check_report.py exited {result.returncode}"]
+    return failures
+
+
+def all_report_failures(state: dict) -> dict[str, list[str]]:
+    failures = {}
+    for root, keys in appended_keys(state).items():
+        failures.update(report_failures(root, keys))
+    return failures
+
+
+def report_followup_message(failures: dict[str, list[str]]) -> str:
+    details = "; ".join(
+        f"`{report}`: {', '.join(violations)}" for report, violations in failures.items()
+    )
+    return (
+        f"{FOLLOWUP_PREFIX} `{LOG_NAME}` grew but the incident report fails "
+        f"`check_report.py`: {details}. Fix each report in the current mode "
+        "without a Write Gate preview and rerun `python3 "
+        f"{CHECKER.as_posix()} --report <report>` from the workspace root "
+        "until it prints `report ok`."
+    )
 
 
 def is_skill_path(path: str) -> bool:

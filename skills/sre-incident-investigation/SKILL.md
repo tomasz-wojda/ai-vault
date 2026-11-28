@@ -1,6 +1,6 @@
 ---
 name: sre-incident-investigation
-version: "2.1.0"
+version: "2.2.0"
 description: Use when an SRE, platform, application, or production incident needs investigation; when alerts report elevated 5xx errors, latency, saturation, availability loss, failed deployments, pod or service instability, queue backlogs, database or dependency failures, or unexplained service degradation. Use to reconstruct architecture, develop and test competing hypotheses, identify root causes, and propose evidence-based remediation. Do not use this skill to execute unapproved production changes. Also use for New Relic violations or issues, OOMKilled or CrashLoopBackOff pods, and production problems found during ticket investigation. Every invocation appends an SRE.log entry.
 ---
 
@@ -35,7 +35,7 @@ This skill covers incident intake, triage, architecture-aware debugging, hypothe
 - **Worklog:** when a ticket worklog exists, L3 formats the FINDINGS, and large output goes to a `_raw.log` file (R-11).
 - **SRE.log:** follow R-31 and use the format in [worklog-reference.md](../jira-worklog-processor/worklog-reference.md) § "SRE.log Entry Format".
 - **Incident directory:** every incident file lives in `incidents/<key>/` at the workspace root: `report.md`, the `sre-log-*.txt` entry files, `evidence/` (each exact query or command next to its output) and `artifacts/` (boards, screenshots, scripts). Writes there follow the R-31 exception. Incident work does not use `tmp/`.
-- **Shared helpers:** Prometheus ranges use `python3 repos/ai-vault/skills/sre-incident-investigation/scripts/prom_range.py --context <kube context> --out incidents/<key>/evidence/prom ...`. Python HTTPS calls to internal endpoints set `SSL_CERT_FILE` to the bundle written by `scripts/build_ca_bundle.py` (default `~/.cache/ai-vault/ca-bundle.pem`). Helpers are called, never copied into incidents.
+- **Shared helpers:** Prometheus ranges use `python3 repos/ai-vault/skills/sre-incident-investigation/scripts/prom_range.py --context <kube context> --out incidents/<key>/evidence/prom ...`. Python HTTPS calls to internal endpoints set `SSL_CERT_FILE` to the bundle written by `scripts/build_ca_bundle.py` (default `~/.cache/ai-vault/ca-bundle.pem`). From the workspace root, `scripts/incident_index.py` searches past incidents in `SRE.log` and `incidents/*/report.md`, `scripts/change_inventory.py` lists read-only Kubernetes changes in a window, `scripts/error_budget.py` computes SLO budget consumed, and `scripts/lifecycle_metrics.py` computes lifecycle durations from report section 1. Helpers are called, never copied into incidents.
 
 ## Investigation workflow
 
@@ -51,6 +51,10 @@ Establish:
 - Baseline: compare with a suitable healthy period, normal traffic pattern, and unaffected regions/versions/tenants. Account for seasonality and expected traffic changes.
 - Severity and urgency using the organization's policy. If no policy is known, report observable impact and state that severity is not assigned.
 - Prior entries for the incident key or its ticket: `rg -n "^INCIDENT <key> |Ticket: <ticket>$" SRE.log`. Mint the key once: the Jira key when the incident arrives with a ticket, otherwise the New Relic issue or violation ID, otherwise `<primary-service>-<YYYYMMDD of the UTC start>` with `-2`, `-3` on collision. The key never changes; the full rule is in [worklog-reference.md](../jira-worklog-processor/worklog-reference.md) § "SRE.log Entry Format".
+- Similar past incidents: `python3 repos/ai-vault/skills/sre-incident-investigation/scripts/incident_index.py --grep <symptom> --service <service> --exclude <key>`. Matches are inputs to hypotheses, never conclusions.
+- Lifecycle markers and exit criteria in report section 1: outage start, detected, mitigated, outage end and incident end, as defined in `references/incident-management.md`. Exit criteria are set before PLAN-READY.
+- SLO impact: when the service has an SLO, compute the budget consumed with `scripts/error_budget.py`; otherwise write `none defined`.
+- Declaration and escalation: recommend them when a criterion in `references/incident-management.md` holds.
 
 Do not focus only on the alert. Determine whether the alert reflects customer impact, an internal component symptom, telemetry failure, or a false positive.
 
@@ -79,7 +83,7 @@ Build one UTC timeline covering the period before, during, and after the inciden
 - Traffic changes, batch jobs, scheduled tasks, migrations, backfills, data imports, and unusual client behavior.
 - Dependency health, database/queue/cache events, network/DNS/TLS events, and third-party status.
 
-In the first turn, before retention expires, save namespace events, HPA and ScaledObject descriptions, rollout history, and container restart reasons (`lastState`) to `incidents/<key>/evidence/`.
+In the first turn, before retention expires, save namespace events, HPA and ScaledObject descriptions, rollout history, and container restart reasons (`lastState`) to `incidents/<key>/evidence/`. Answer "what touched it last" in the same turn with `python3 repos/ai-vault/skills/sre-incident-investigation/scripts/change_inventory.py --context <kube context> --namespace <namespace> --since <outage start minus 24 hours> --until <now> --out incidents/<key>/evidence`, with times as `YYYY-MM-DDTHH:MMZ`.
 
 Use comparable time windows and consistent dimensions. Distinguish event time from ingestion time. Check clock skew, delayed ingestion, sampling, retention, and cardinality limitations.
 
@@ -125,6 +129,8 @@ Prioritize tests by customer impact, causal plausibility, information gained, sa
 
 A test is not complete until its result is interpreted against the prediction. If evidence is unavailable, leave the hypothesis unresolved rather than treating missing evidence as disproof. See `references/evidence-and-testing.md`.
 
+Rejected hypotheses stay in the matrix with their test and result; a negative result is evidence. From the second RESEARCH turn on, run the "Consider alternatives" checkpoint in `references/incident-management.md` before changing the leading hypothesis.
+
 ### 6. Execute safe diagnostics
 
 Discover the tools and permissions actually available in the current environment. Use existing observability integrations, read-only APIs, approved CLI tools, source repositories, and runbooks. Do not invent tool names, dashboards, metric names, query syntax, Kubernetes resources, cloud identifiers, or commands.
@@ -168,15 +174,15 @@ Separate recommendations into four layers:
 3. **Prevention/resilience:** reduce recurrence or blast radius through limits, isolation, backpressure, bounded retries/timeouts, idempotency, capacity controls, safer rollout, dependency resilience, data safeguards, or architecture changes as appropriate.
 4. **Detection/operability:** improve SLOs, alerts, dashboards, tracing/logging, runbooks, ownership, tests, and incident readiness.
 
-For every recommendation provide: linked evidence/root cause, expected effect, priority, scope, owner/team if known, risk and side effects, prerequisites, rollout/canary approach, success criteria, rollback plan, and required approval. Do not invent owners or claim approval.
+For every recommendation provide: linked evidence/root cause, expected effect, priority, scope, owner/team if known, risk and side effects, prerequisites, rollout/canary approach, success criteria, rollback plan, and required approval. Do not invent owners or claim approval. Each action also carries its Reach (`one-off` or `platform`) and a Ticket, and its priority follows likelihood of recurrence times user impact, as in `references/root-cause-and-remediation.md` § "Action item format".
 
 Prefer staged, reversible changes with narrow blast radius. Call out data-integrity, compatibility, availability, security, cost, and cross-service risks. Do not recommend simply increasing resources, retrying more, or restarting components without explaining why that addresses the mechanism and what new risks it creates.
 
-After an authorized fix is applied, verify recovery against the original impact signals and business outcomes. Check error rate, latency, throughput, saturation, queue age/depth, dependency health, and affected customer paths as appropriate. Confirm that healthy controls remain healthy and that the system stays stable for a meaningful observation window. State the observation window and residual risk. Do not call an incident resolved from a single healthy datapoint.
+After an authorized fix is applied, verify recovery against the original impact signals and business outcomes. Check error rate, latency, throughput, saturation, queue age/depth, dependency health, and affected customer paths as appropriate. Confirm that healthy controls remain healthy and that the system stays stable for a meaningful observation window. State the observation window and residual risk. Do not call an incident resolved from a single healthy datapoint. When the exit criteria hold for their full window, record Incident end and put the `scripts/lifecycle_metrics.py --report incidents/<key>/report.md` output in section 8.
 
 ### 9. Communicate continuously
 
-Keep `incidents/<key>/report.md` current in every investigating turn, using the Investigation report template. Chat carries only what changed. Before the SRE.log append, run `python3 repos/ai-vault/skills/sre-incident-investigation/scripts/check_report.py --report incidents/<key>/report.md` from the workspace root and fix every violation. `H<n>` in SRE.log equals rank n in report section 5.
+Keep `incidents/<key>/report.md` current in every investigating turn, using the Investigation report template. Chat carries only what changed. Before the SRE.log append, run `python3 repos/ai-vault/skills/sre-incident-investigation/scripts/check_report.py --report incidents/<key>/report.md` from the workspace root and fix every violation. `H<n>` in SRE.log equals rank n in report section 5. In Cursor the R-31 stop hook runs the same check on the report of every key appended to `SRE.log` in the turn and sends one follow-up listing the violations.
 
 For an active incident, provide a short status update when material evidence changes, when the leading hypothesis changes, before a risky proposed action, and at an agreed incident cadence. Separate facts, hypotheses, decisions, and unknowns. Avoid speculation in customer-facing statements.
 
@@ -189,13 +195,18 @@ If investigation is blocked, state exactly what evidence or access is missing, w
 3. This happens in any mode, without PREVIEW or WAIT. If the append is rejected, fix the entry and rerun.
 4. A turn that only reads or edits the skill files ends with `No SRE log entry needed.` instead.
 
+### 11. Close with a postmortem check
+
+At VERIFIED, write `incidents/<key>/postmortem.md` from the RCA summary template in `references/output-templates.md`. Start with the postmortem trigger check from `references/incident-management.md`; when no trigger holds, the later sections read `n/a — not required`. Use blameless wording and run the review checklist before sharing.
+
 ## Phase gates and incident pipeline
 
 A phase is complete only when its gate passes. `check_report.py` checks structure; the agent checks content.
 
-- **RESEARCH gate:** sections 1–6 filled; every hypothesis has a status; the root cause and trigger are labelled; impact and detection are measured or written as `not measured — <reason>`; the first-turn snapshot is saved.
+- **RESEARCH gate:** sections 1–6 filled; the five lifecycle lines are present; every hypothesis has a status; the root cause and trigger are labelled; impact and detection are measured or written as `not measured — <reason>`; the first-turn snapshot and change inventory are saved.
 - **INNOVATE gate:** every 7.1 row names the hypothesis it addresses, followed by a `Recommended combination:` line.
-- **PLAN gate:** the 7.2 table and implementation checklist, with every production step naming its approval and `MODE: EXECUTE`; 7.3 lists every untested hypothesis and precondition the plan depends on; the report state is PLAN-READY or PLAN-READY-WITH-CONDITIONS.
+- **PLAN gate:** exit criteria are set; the 7.2 table, with Reach and Ticket on every row, and the implementation checklist, with every production step naming its approval and `MODE: EXECUTE`; 7.3 lists every untested hypothesis and precondition the plan depends on; the report state is PLAN-READY or PLAN-READY-WITH-CONDITIONS.
+- **VERIFIED gate:** the exit criteria held for their full window; Detected, Mitigated, Outage end and Incident end are timestamps; `postmortem.md` exists.
 
 **Incident pipeline (R-32):**
 - It starts with `PIPELINE: <ticket, alert or incident key>` and is bound to that one incident key.
@@ -209,14 +220,15 @@ A phase is complete only when its gate passes. `check_report.py` checks structur
 
 Use `references/output-templates.md`. The deliverable lives in `incidents/<key>/report.md`. At minimum, report:
 
-1. **Incident summary:** report state and go/no-go, current status, severity (or unassigned), affected service/environment, start time (UTC), and customer/business impact.
+1. **Incident summary:** report state and go/no-go, current status, severity (or unassigned), lifecycle markers (UTC), exit criteria, affected service/environment, and customer/business impact.
 2. **Architecture:** verified Mermaid diagram of the relevant request/job path, dependencies, control plane, and observability path; list unknowns.
 3. **Timeline:** key symptoms, changes, events, tests, mitigations, and recovery markers in UTC.
 4. **Evidence:** sources, exact queries/commands where useful, observations, limitations, and missing telemetry.
 5. **Hypothesis matrix:** ranked candidates, predictions, test, result, status, and confidence.
 6. **Root-cause assessment:** causal chain; root cause, trigger, contributors, propagation, and detection/response gaps; clearly label certainty.
-7. **Remediation:** 7.1 options (INNOVATE); 7.2 plan with immediate mitigation, corrective fix, preventive work, detection improvements, priorities, risks, approvals, owners (if known), verification/rollback criteria and the implementation checklist (PLAN); 7.3 pre-EXECUTE validation listing every test still needed, whether it blocks, and its status.
+7. **Remediation:** 7.1 options (INNOVATE); 7.2 plan with immediate mitigation, corrective fix, preventive work, detection improvements, reach, priorities, risks, approvals, owners (if known), tickets, verification/rollback criteria and the implementation checklist (PLAN); 7.3 pre-EXECUTE validation listing every test still needed, whether it blocks, and its status.
 8. **Open questions and next actions:** only unresolved items that materially affect diagnosis or safe recovery.
+9. **Postmortem:** at VERIFIED, `incidents/<key>/postmortem.md` with the trigger check, SLO impact and lessons learned.
 
 Do not pad the report with generic advice. Every major conclusion must point to evidence. Clearly distinguish observed fact, inference, hypothesis, and recommendation.
 
@@ -227,6 +239,7 @@ Load only the references needed for the current incident:
 - `references/hypothesis-catalog.md` — cross-layer failure modes, symptoms, and discriminating tests.
 - `references/evidence-and-testing.md` — evidence quality, telemetry correlation, safe diagnostic design, and hypothesis scoring.
 - `references/root-cause-and-remediation.md` — causal analysis, mitigation/fix/prevention, and recovery verification.
+- `references/incident-management.md` — declaration, roles, lifecycle markers, exit criteria, error budget, alternatives checkpoint, handoff, and postmortem.
 - `references/output-templates.md` — active incident updates, investigation report, hypothesis matrix, and RCA format.
 - `references/worked-examples.md` — illustrative end-to-end investigations.
 - `references/further-reading.md` — primary SRE, cloud operations, and observability references.
