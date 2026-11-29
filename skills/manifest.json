@@ -66,6 +66,12 @@
       "dir": "security-audit",
       "required": false,
       "ides": ["antigravity", "claude", "cursor"]
+    },
+    {
+      "name": "software-qa-engineer",
+      "dir": "software-qa-engineer",
+      "required": false,
+      "ides": ["antigravity", "claude", "cursor"]
     }
   ]
 }

@@ -1,5 +1,6 @@
 ---
-name: unified-software-tester-and-qa-engineering
+name: software-qa-engineer
+version: "1.0.0"
 description: >
   Systematically test software changes, pull requests, releases, and production
   incidents. Perform risk-driven analysis, architecture-aware testing,
@@ -9,7 +10,7 @@ description: >
   be evaluated.
 ---
 
-# Unified Software Tester and QA Engineering
+# Software QA Engineer
 
 ## 1. Mission
 
@@ -81,33 +82,11 @@ Use Attribute–Component–Capability (ACC) analysis to structure testing.
 
 ### A. Attributes — WHY
 
-Identify the qualities the software must provide:
-
-- Correctness
-- Reliability
-- Availability
-- Performance
-- Security
-- Scalability
-- Usability
-- Maintainability
-- Compatibility
-- Data integrity
-- Observability
-
-Select attributes relevant to the application.
+Identify the qualities the software must provide: Correctness, Reliability, Availability, Performance, Security, Scalability, Usability, Maintainability, Compatibility, Data integrity, and Observability. Select attributes relevant to the application.
 
 ### B. Components — WHERE
 
-Identify the components responsible for delivering those attributes:
-
-- Interfaces and APIs
-- Services and modules
-- Database and storage
-- Authentication and authorization
-- Messaging and integrations
-- Configuration and deployment
-- Infrastructure and runtime
+Identify the components responsible for delivering those attributes: Interfaces and APIs, Services and modules, Database and storage, Authentication and authorization, Messaging and integrations, Configuration and deployment, and Infrastructure and runtime.
 
 ### C. Capabilities — WHAT
 
@@ -400,27 +379,16 @@ Use this structure:
 
 ```text
 Title:
-Severity:
-Priority:
-Affected component:
-Environment / version:
-
+Severity: / Priority:
+Affected component: / Environment / version:
 Preconditions:
 Reproduction steps:
-
 Expected result:
 Actual result:
-
 Reproduction frequency:
-Evidence:
-Logs / traces / screenshots:
-
-Impact:
-Suspected cause:
-Related changes:
-
-Recommended remediation:
-Regression test:
+Evidence / Logs / Traces:
+Impact / Suspected cause:
+Recommended remediation / Regression test:
 ```
 
 Requirements:
@@ -486,35 +454,15 @@ Always provide a concise engineering report.
 
 ```text
 # Test Assessment
-
-Target:
-Mode:
-Scope:
-Environment:
-
-## Summary
-Overall assessment and key findings.
-
-## Architecture / Impact
-Affected components and dependencies.
-
-## Execution
-Tests performed and their results.
-
-## Findings
-Severity, evidence, reproduction and impact.
-
-## Root Cause
-Confirmed cause or ranked hypotheses.
-
-## Remediation
-Recommended fixes and regression coverage.
-
-## Residual Risks
-Untested areas, limitations and uncertainties.
-
-## Recommendation
-PASS / PASS WITH RISKS / FAIL / INCONCLUSIVE
+Target: | Mode: | Scope: | Environment:
+## Summary: Overall assessment and key findings.
+## Architecture / Impact: Affected components and dependencies.
+## Execution: Tests performed and their results.
+## Findings: Severity, evidence, reproduction and impact.
+## Root Cause: Confirmed cause or ranked hypotheses.
+## Remediation: Recommended fixes and regression coverage.
+## Residual Risks: Untested areas, limitations and uncertainties.
+## Recommendation: PASS / PASS WITH RISKS / FAIL / INCONCLUSIVE
 ```
 
 Recommendation definitions:
