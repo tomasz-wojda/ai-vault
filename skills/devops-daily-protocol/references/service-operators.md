@@ -19,6 +19,9 @@ validation of any action, run `ai-worklog help --json service <name> <action>`.
 | log-time | `ai-worklog service jira log-time <KEY> <DATE> <SECONDS> <COMMENT>` | Preview or apply a Tempo worklog |
 | comment | `ai-worklog service jira comment <KEY> (<TEXT...> \| --file PATH)` | Preview or apply a Jira comment; resolves `[~user]` mentions, refuses duplicates |
 | comment-edit | `ai-worklog service jira comment-edit <KEY> <COMMENT-ID> (<TEXT...> \| --file PATH)` | Preview or apply an edit of an own Jira comment; refuses other authors and unchanged bodies |
+| transitions | `ai-worklog service jira transitions <KEY>` | Transitions available from the current status: target status and category, resolution requirement and values, other required fields, close candidates |
+| transition | `ai-worklog service jira transition <KEY> (--to STATUS \| --transition-id ID) [--resolution NAME]` | Preview or apply one transition; verifies the resulting status. IDs differ per project workflow |
+| close | `ai-worklog service jira close <KEY> [--resolution NAME]` | Preview or apply the walk to a done status that is not a rejection status, through `transition.close_via.<PROJECT>`; default resolution `Zrealizowane` |
 | assets-schemas | `ai-worklog service jira assets-schemas` | Jira Assets (Insight) object schemas |
 | assets-types | `ai-worklog service jira assets-types <SCHEMA_ID>` | Object types in one schema |
 | assets-attributes | `ai-worklog service jira assets-attributes <TYPE_ID>` | Attribute definitions of one object type |
@@ -29,8 +32,8 @@ validation of any action, run `ai-worklog help --json service <name> <action>`.
 | boards | `ai-worklog service jira boards [--project KEY] [--name TEXT] [--limit N]` | Agile boards with type and project |
 | board | `ai-worklog service jira board <BOARD-ID>` | Board columns with statuses, `status_ids` mapping, active sprints |
 
-All Jira and Assets actions are read-only except `log-time`, `comment` and `comment-edit`, which
-are dry-run until Write Gate approval adds `--apply`. Assets reads are GET-only. `assets-object`
+All Jira and Assets actions are read-only except `log-time`, `comment`, `comment-edit`, `transition`
+and `close`, which are dry-run until Write Gate approval adds `--apply`. Assets reads are GET-only. `assets-object`
 and `assets-search` return every attribute, including owner and user fields;
 `get-ci` returns only the mapped CI fields.
 

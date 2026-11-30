@@ -403,7 +403,7 @@ PHASE 1 — Scope Description
 [ ] Another action with expected outcome
 
 CLOSE
-[ ] Jira resolution + link related tickets
+[ ] Jira close (service jira close) + link related tickets
 ```
 
 ### Gate Format (infrastructure tickets)
