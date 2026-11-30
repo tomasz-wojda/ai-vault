@@ -59,7 +59,7 @@ Use this template for formal change, release, or system assessments. Never repor
 # Test Assessment
 
 Target: <service / PR / release / ticket>
-Mode: CHANGE | SYSTEM | REGRESSION | REPRODUCTION
+Verification mode: CHANGE | SYSTEM | REGRESSION | REPRODUCTION (comma-separated when combined)
 Scope: <included and explicitly excluded areas>
 Environment & Version: <env, build/commit SHA, key feature flags>
 

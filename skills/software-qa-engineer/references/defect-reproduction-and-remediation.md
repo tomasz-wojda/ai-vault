@@ -7,7 +7,7 @@ Live production outages, active alert triage, telemetry queries, blast-radius co
 `software-qa-engineer` owns non-production defect isolation, deterministic reproduction, automated regression test authoring, and remediation verification:
 
 - **Outbound to SRE:** If an issue involves active production impact, elevated 5xx/latency alerts, pod crashes, or live production diagnostics, stop QA reproduction and hand off to `sre-incident-investigation`.
-- **Inbound from SRE / Jira:** Once `sre-incident-investigation` establishes a root cause or corrective action (or `jira-worklog-processor` tracks a defect ticket), `software-qa-engineer` converts the trigger into a deterministic automated test and verifies the remediation before release.
+- **On request after SRE / Jira:** Once `sre-incident-investigation` establishes a root cause or corrective action (or `jira-worklog-processor` tracks a defect ticket), `software-qa-engineer` converts the trigger into a deterministic automated test and verifies the remediation before release. Neither skill invokes this one.
 
 ## 4-Stage QA Verification Workflow
 

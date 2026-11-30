@@ -1,6 +1,6 @@
 ---
 name: software-qa-engineer
-version: "1.1.0"
+version: "1.2.0"
 description: >-
   Systematically verify software changes, pull requests, releases, and defect
   remediations. Perform ACC and risk-driven test planning, architecture-aware
@@ -9,7 +9,8 @@ description: >-
   non-production defect reproduction with automated regression guards. Do not
   use for live production incident triage or postmortems (use
   sre-incident-investigation) or deep security/pen-test audits (use
-  security-audit).
+  security-audit). Do not use to fix and ship a bug ticket end to end with a
+  draft PR.
 ---
 
 # Software QA Engineer
@@ -36,25 +37,25 @@ Principles:
 
 - **Modes (L1 / R-01):** Reconnaissance, diff/coverage analysis, ACC/risk scoring, and read-only inspection run in `RESEARCH`. Test architecture trade-offs belong in `INNOVATE`. Concrete test plans, target files, and checklists belong in `PLAN`. Authoring test code, modifying fixtures, and executing stateful test runs happen only in `EXECUTE` (see [CROSS_SKILL_INTEGRATION.md](../CROSS_SKILL_INTEGRATION.md)).
 - **Write Gate (L2 / R-05, R-06):** Every file write (tests, fixtures, reports) routes through the Write Gate of [devops-daily-protocol](../devops-daily-protocol/SKILL.md). User approval does not substitute for `MODE: EXECUTE`.
-- **Git & Credential Hygiene (R-08):** Git inspection in target repositories is read-only; never run `git add`, `git commit`, or `git push` (render commit handoffs via `scripts/commit_handoff.py render` after `EXECUTE` edits). Never read credential files (`**/credentials`, `**/*.properties`, `**/cookie`) for values; reference by path only and use synthetic dummy credentials in tests.
+- **Git & Credential Hygiene (`.rules` §1, R-08):** Git inspection in target repositories is read-only; never run `git add`, `git commit`, or `git push` (render commit handoffs via `scripts/commit_handoff.py render` after `EXECUTE` edits). Never read credential files (`**/credentials`, `**/*.properties`, `**/cookie`) for values; reference by path only and use synthetic dummy credentials in tests.
 - **Non-Production Safety:** Never execute destructive tests, load/stress tests, fault injection, or unapproved writes against production endpoints, live control planes, or real customer data.
-- **Worklog Integration (L3 / R-11):** When verifying a Jira ticket with an active worklog, format verification findings under `FINDINGS` and direct verbose test runner logs (>50 lines) to a `_raw.log` companion file.
+- **Worklog Integration (L3 / R-11):** When verifying a Jira ticket with an active worklog, format verification findings under `FINDINGS` and direct verbose test runner logs too large for the worklog (R-11) to a `_raw.log` companion file.
 
 ### Cross-Skill Handoff Boundaries
 
 | Concern | Owner Skill | Handoff Rule |
 |---|---|---|
-| Live production outages, 5xx/latency alerts, pod crashes, live telemetry, `SRE.log`, postmortems | [sre-incident-investigation](../sre-incident-investigation/SKILL.md) (L6) | **Outbound:** Immediately hand off active production incidents to L6 (R-30/R-31/R-32). **Inbound:** Receive confirmed root causes from L6 to build deterministic reproduction and regression tests. |
+| Live production outages, 5xx/latency alerts, pod crashes, live telemetry, `SRE.log`, postmortems | [sre-incident-investigation](../sre-incident-investigation/SKILL.md) (L6) | **Outbound:** Immediately hand off active production incidents to L6 (R-30/R-31/R-32). **On request:** after L6 confirms a root cause, the user can ask this skill for a deterministic reproduction and regression test. L6 does not invoke this skill. |
 | Trust-boundary vulnerability audits, CVE triage, IAM/container hardening, pen testing | [security-audit](../security-audit/SKILL.md) | QA tests functional authN/authZ boundaries and negative inputs; hand off deep security audits and vulnerability research to `security-audit`. |
 | Authoring GitHub PR review comments, suggested changes, approve/request-changes reviews | [pr-review-comments](../pr-review-comments/SKILL.md) (L5) | QA performs diff test analysis and test execution; hand off GitHub PR comment drafting and submission to L5. |
 | Authoring or editing Groovy scripted `Jenkinsfile` CI/CD pipelines | [jenkins-pipeline-architect](../jenkins-pipeline-architect/SKILL.md) (L4) | QA defines test categories and quality gate criteria; hand off `Jenkinsfile` implementation to L4. |
 | Formal source-proven Mermaid or Miro architecture diagrams | [system-diagram-architect](../system-diagram-architect/SKILL.md) | QA uses lightweight impact sketches for reconnaissance; hand off full architecture diagrams to `system-diagram-architect`. |
 
-## 3. Operating Modes
+## 3. Verification Modes
 
-Select the mode matching the verification objective; combine modes when needed. Scale effort to risk and blast radius.
+Select the verification mode matching the verification objective; combine verification modes when needed. Scale effort to risk and blast radius.
 
-| Mode | Primary Objective |
+| Verification mode | Primary Objective |
 |---|---|
 | CHANGE | Validate development changes, pull requests, and release candidates |
 | SYSTEM | Evaluate application-wide correctness, non-functional behaviour, and test suite health |
@@ -194,14 +195,14 @@ Verification is complete only when:
 - [ ] Remediations are guarded by automated regression tests and re-verified.
 - [ ] Residual risks, untested areas, and flaky tests are documented honestly.
 
-Provide a concise **Test Assessment** (full template in [non-functional-and-exploratory-testing.md](references/non-functional-and-exploratory-testing.md)) covering: Target/Mode/Scope/Env, Summary, Architecture & Impact, Risk & Coverage Matrix, Execution Summary, Findings, Defect & Failure Analysis, Remediation & Regression Guard, Residual Risks, and Recommendation:
+Provide a concise **Test Assessment** (full template in [non-functional-and-exploratory-testing.md](references/non-functional-and-exploratory-testing.md)) covering: Target/Verification mode/Scope/Env, Summary, Architecture & Impact, Risk & Coverage Matrix, Execution Summary, Findings, Defect & Failure Analysis, Remediation & Regression Guard, Residual Risks, and Recommendation:
 
 - **PASS:** Required verification executed; zero blocking defects.
 - **PASS WITH RISKS:** Acceptable only with explicitly documented residual risks and owner sign-off.
 - **FAIL:** Confirmed blocking defects or unmet critical requirements.
 - **INCONCLUSIVE:** Missing evidence, unavailable test environments, or incomplete verification.
 
-Never report unexecuted tests as executed. Distinguish observed results, inferred conclusions, and recommendations.
+Never report unexecuted tests as executed. Distinguish observed results, inferred conclusions, and recommendations. When an assessment or defect report is saved to a file, run `python3 repos/ai-vault/skills/software-qa-engineer/scripts/check_assessment.py --assessment <file>` or `--defect <file>` from the workspace root and fix every violation.
 
 ### Operating Rules
 1. Evidence over assumptions; reproduction before defect claims.
