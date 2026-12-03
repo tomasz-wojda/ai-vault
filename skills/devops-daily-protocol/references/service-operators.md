@@ -118,12 +118,17 @@ exposing secrets.
 | Config | `plugins`, `credentials`, `credential-domains` | Installed plugins and required-plugin verification, credential metadata, credential domains |
 | Validation | `syntax-check <files...>` | Validate scripted Jenkinsfiles |
 | Script | `run-script` | Run Groovy in the Script Console from a file, stdin (`-`) or `--script` |
+| Access | `access`, `access-grant`, `access-revoke` | Authorization strategy with roles or matrix entries, filtered by `--user`, `--role TYPE:NAME` or `--item`; add a user to an existing role or matrix permissions; remove a user from a role |
 
-Fourteen read actions are always allowed under RESEARCH. `download-artifact`,
-`job-export` and `run-script` are dry-run without `--apply` and need Write Gate
-approval; `run-script` runs with full controller privileges, only where
-`jenkins.properties` sets `<id>.run_scripts=true`. `credentials` and
-`credential-domains` return metadata only — never secret values.
+Fifteen read actions, including `access`, are always allowed under RESEARCH.
+`download-artifact`, `job-export` and `run-script` are dry-run without
+`--apply` and need Write Gate approval; `run-script` runs with full controller
+privileges, only where `jenkins.properties` sets `<id>.run_scripts=true`.
+`access-grant` and `access-revoke` are dry-run without `--apply`, need Write
+Gate approval and `<id>.admin_actions=true`, refuse forbidden permissions,
+group-only membership and the tool's own account, and verify the change after
+saving; `access-revoke` supports role-based controllers only. `credentials`
+and `credential-domains` return metadata only — never secret values.
 
 `syntax-check` is not a second implementation. The framework resolves and runs
 this repo's own `skills/jenkins-pipeline-architect/scripts/syntax_check.sh`,
