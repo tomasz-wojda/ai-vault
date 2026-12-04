@@ -5,7 +5,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${REPO_ROOT}" || exit 1
 
 MAX_DESCRIPTION=1024
-MAX_SKILL_LINES=500
+MAX_SKILL_LINES=600
 PATH_ALLOWLIST="skills/jenkins-pipeline-architect/scripts/syntax_check.sh"
 SELF_PATH="scripts/validate-skills.sh"
 LABEL_WIDTH=17

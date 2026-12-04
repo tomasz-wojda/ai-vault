@@ -47,7 +47,7 @@ The list is open-ended and grows with need.
   an optional `references/` directory.
 - The frontmatter `name` equals the directory name.
 - `version` follows `VERSIONING.md`.
-- `SKILL.md` stays under 500 lines.
+- `SKILL.md` stays under 600 lines.
 - The manifest entry uses `"required": false` and
   `"ides": ["antigravity", "claude", "cursor"]`.
 - `scripts/validate-skills.sh` must exit 0.

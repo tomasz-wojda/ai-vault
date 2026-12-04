@@ -392,6 +392,27 @@ Common risk categories:
 
 ## PROPOSED ACTIONS Section — Phased Checklists
 
+### Approach and Phase Format (default)
+```
+APPROACH: <chosen solution option and one-line rationale>
+----------------------------------------------------------------------
+- <key constraint or design rule>
+
+PHASE 0 — <prerequisites>
+[ ] 0.1 <action with target>
+
+PHASE 1 — <scope>
+[ ] 1.1 <action with target>
+
+CLOSE
+[ ] Jira close and related tickets linked
+[ ] Tempo time logged
+[ ] Worklog moved to done/
+```
+
+Number items `<phase>.<n>`. Use the Simple Format for single-phase tickets and
+the Gate Format for infrastructure tickets.
+
 ### Simple Format
 ```
 PREP (done YYYY-MM-DD)
@@ -442,6 +463,16 @@ G4 — Close-Out
 On PR review: matched items go `[ ]` → `[~]` (append PR URL on the line).
 On PR merge: items for that PR go `[~]` → `[x]`.
 Never skip `[~]` — do not mark `[x]` until merge is confirmed.
+Items that land without a PR (job configuration, live operation, manual setup)
+go `[ ]` → `[x]` in EXECUTE with evidence appended on the line.
+
+Markers are progress state: they may change in EXECUTE and under ticket sync
+(R-29) in any mode. Item wording, phases and new items are written in PLAN only.
+
+The DELIVERY STATE `Checklist:` line summarizes the markers: total counts every
+checkbox in PROPOSED ACTIONS, done counts `[x]`, in PR counts `[~]`, and phase is
+the lowest phase with an item not marked `[x]`. Update it whenever a marker
+changes.
 
 Example after review:
 ```

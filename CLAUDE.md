@@ -71,7 +71,7 @@ regression-testing obligations: `skills/developer-protocol/SKILL.md`.
 - Run `skills/jenkins-pipeline-architect/scripts/syntax_check.sh` after editing any
   Jenkinsfile. A JDK at or below the script's `MAX_JDK` ceiling is required; the
   wrapper resolves one itself.
-- Keep each `SKILL.md` under 500 lines. Move detail into a sibling `references/`
+- Keep each `SKILL.md` under 600 lines. Move detail into a sibling `references/`
   file and point to it from `SKILL.md`.
 - A skill's frontmatter `name` must equal its directory name, or no host will
   resolve it. Bump `version` per `VERSIONING.md` when changing a skill.

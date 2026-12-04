@@ -1,6 +1,6 @@
 ---
 name: devops-daily-protocol
-version: "1.10.0"
+version: "1.10.1"
 description: >-
   Orchestrates daily DevOps operations: pulling JIRA tickets, selecting work items,
   creating structured worklog files, integrating ai-worklog and New Relic monitoring,
@@ -353,11 +353,11 @@ All worklog files follow the `skills/jira-worklog-processor/worklog.template` st
 | FINDINGS | Numbered findings with sub-sections using dotted separators |
 | PROPOSED SOLUTIONS | Options with labels (e.g., SOLUTION A, SOLUTION B) including pros/cons |
 | RISK CONSIDERATIONS | Identified risks and mitigations |
-| PROPOSED ACTIONS | Numbered action items, grouped by priority (IMMEDIATE, NEXT) or gates (G0-G4) |
+| PROPOSED ACTIONS | APPROACH plus phased checklist (PHASE 0..n, CLOSE) or gates (G0-G4), with [ ]/[~]/[x] progress markers |
 | OPEN DECISIONS | Tracked decisions with status (open/resolved/superseded) |
 | BLOCKERS | Active and resolved blockers with owners |
 | ACTION LOG | Chronological record of actions taken during the session |
-| DELIVERY STATE | Multi-dimensional lifecycle: implementation, committed, PR, built, GitOps, synced, verified |
+| DELIVERY STATE | Multi-dimensional lifecycle: implementation, committed, PR, built, GitOps, synced, verified, checklist progress |
 | STATUS | Current ticket status summary |
 | TIME LOGGED | Tempo entries and session durations |
 | NEXT ACTION | Explicit continuation point for next session |

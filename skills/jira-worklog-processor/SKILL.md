@@ -1,6 +1,6 @@
 ---
 name: jira-worklog-processor
-version: "1.10.0"
+version: "1.11.0"
 description: >-
   Process JIRA tickets into structured worklog files following a multi-phase
   research-first workflow. Extends devops-daily-protocol with content generation
@@ -228,16 +228,20 @@ For each option or cross-cutting concern:
 Create phased action items with checkbox tracking:
 
 ```
-PREP (done YYYY-MM-DD)
-[x] Completed preparation step
-[x] Another completed step
+APPROACH: <chosen solution option and one-line rationale>
+----------------------------------------------------------------------
+- <key constraint or design rule>
 
-PHASE 1 — Description
-[ ] Action item with specific details
-[ ] Another action item
+PHASE 0 — <prerequisites>
+[ ] 0.1 <action with target>
 
-PHASE 2 — Description
-[ ] Action item
+PHASE 1 — <scope>
+[ ] 1.1 <action with target>
+
+CLOSE
+[ ] Jira close and related tickets linked
+[ ] Tempo time logged
+[ ] Worklog moved to done/
 ```
 
 For complex tickets, use gates (G0 read-only → G1 config → G2 bake → G3 infra → G4 close):
@@ -299,7 +303,7 @@ Triggered by "review this PR", "review PR #N", or a GitHub PR URL.
 |--------|---------|--------------|
 | `[ ]` | Not started | Default at plan time |
 | `[~]` | In PR — diff covers this item, PR still open | PR review (step 10 below) |
-| `[x]` | Done — change landed | PR merged (see Merge Follow-up below) |
+| `[x]` | Done — change landed | PR merged (see Merge Follow-up below), or, for items without a PR, in EXECUTE with evidence on the line |
 
 Never mark `[x]` during review. Review marks covered items `[~]` only.
 

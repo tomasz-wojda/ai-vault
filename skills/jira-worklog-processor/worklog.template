@@ -38,6 +38,20 @@
 ================================================================================
   PROPOSED ACTIONS
 ================================================================================
+  APPROACH: <chosen solution option and one-line rationale>
+  ----------------------------------------------------------------------
+  - <key constraint or design rule>
+
+  PHASE 0 — <prerequisites>
+  [ ] 0.1 <action with target>
+
+  PHASE 1 — <scope>
+  [ ] 1.1 <action with target>
+
+  CLOSE
+  [ ] Jira close and related tickets linked
+  [ ] Tempo time logged
+  [ ] Worklog moved to done/
 
 
 ================================================================================
@@ -61,6 +75,7 @@
   Structured state: .ai-worklog/state/<TICKET-KEY>.json
   Keep this human summary synchronized through explicit Write Gates.
   Implementation: not_started | in_progress | complete
+  Checklist:      <done>/<total> done | <n> in PR | phase: <N>
   Committed:      no | yes (branch: )
   PR:             none | open | merged
   Built:          n/a | success | failure

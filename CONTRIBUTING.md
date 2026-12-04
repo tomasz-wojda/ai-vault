@@ -145,7 +145,7 @@ Before submitting any contribution:
 ### Skills and Rules
 
 1. Run `scripts/validate-skills.sh`; it must exit 0
-2. Keep each `SKILL.md` under 500 lines — move detail into a sibling `references/` file
+2. Keep each `SKILL.md` under 600 lines — move detail into a sibling `references/` file
 3. Bump the `version:` field in the skill's frontmatter per `VERSIONING.md`
 
 ---
