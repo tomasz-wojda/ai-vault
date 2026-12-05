@@ -1,6 +1,6 @@
 ---
 name: devops-daily-protocol
-version: "1.10.1"
+version: "1.10.2"
 description: >-
   Orchestrates daily DevOps operations: pulling JIRA tickets, selecting work items,
   creating structured worklog files, integrating ai-worklog and New Relic monitoring,
@@ -83,7 +83,7 @@ options, and validation; never guess flags.
 - `ai-worklog state ...` — validated local structured state; mutations require dry-run preview and Write Gate
 - `ai-worklog delivery status <KEY>` and `closeout report <KEY>` — read-only reconciliation reports
 - `ai-worklog diag list|run` — registered read-only diagnostics and redacted evidence
-- `ai-worklog day start|end` and `toolchain check|list|env` — daily and runtime reports
+- `ai-worklog day start|end` and `toolchain` — daily and runtime reports
 
 #### Runtime Requirement — `service` needs the Groovy runtime
 
