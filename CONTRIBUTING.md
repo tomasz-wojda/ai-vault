@@ -68,6 +68,11 @@ Before submitting any contribution:
 - [ ] Keep `check_assessment.py` in step with the Test Assessment template in `references/non-functional-and-exploratory-testing.md` and the defect template in `references/defect-reproduction-and-remediation.md`
 - [ ] Run the skill's tests with `python3 -m unittest discover -s skills/software-qa-engineer/tests -p 'test_*.py'`
 
+### Kubernetes Networking SRE Changes
+
+- [ ] Keep `triage_lib.py` symptom-routing reference paths aligned with `skills/k8s-networking-sre/references/`
+- [ ] Run the skill's tests with `python3 -m unittest discover -s skills/k8s-networking-sre/tests -p 'test_*.py'`
+
 ### CI/CD & Tooling (`jenkins-pipeline-architect/`)
 
 - [ ] Run `skills/jenkins-pipeline-architect/scripts/syntax_check.sh` before committing

@@ -72,6 +72,12 @@
       "dir": "software-qa-engineer",
       "required": false,
       "ides": ["antigravity", "claude", "cursor"]
+    },
+    {
+      "name": "k8s-networking-sre",
+      "dir": "k8s-networking-sre",
+      "required": false,
+      "ides": ["antigravity", "claude", "cursor"]
     }
   ]
 }
