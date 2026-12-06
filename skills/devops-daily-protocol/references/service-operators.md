@@ -13,6 +13,7 @@ validation of any action, run `ai-worklog help --json service <name> <action>`.
 | ticket | `ai-worklog service jira ticket <KEY>` | Full ticket detail: fields, description, comments, links, worklogs, assignment |
 | rejected | `ai-worklog service jira rejected` | List rejected (Odrzucone) tickets |
 | reporter | `ai-worklog service jira reporter <DISPLAY-NAME>` | Tickets created by one reporter |
+| search | `ai-worklog service jira search "<JQL>" [--limit N] [--count]` | Read-only JQL search, bounded by `--limit` (default 200, max 500); `--count` prints only the total |
 | tempo | `ai-worklog service jira tempo [YYYY-MM-DD]` | Daily Tempo timesheet entries (defaults to today) |
 | verify | `ai-worklog service jira verify [YYYY-MM-DD]` | Compare local worklog/ files against Tempo entries |
 | whoami | `ai-worklog service jira whoami` | Validate Jira identity and authentication |

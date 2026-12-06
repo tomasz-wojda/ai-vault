@@ -1,6 +1,6 @@
 ---
 name: devops-daily-protocol
-version: "1.10.2"
+version: "1.11.0"
 description: >-
   Orchestrates daily DevOps operations: pulling JIRA tickets, selecting work items,
   creating structured worklog files, integrating ai-worklog and New Relic monitoring,
@@ -21,7 +21,7 @@ Write operations include:
 - Git commits, pushes, or any repository modifications
 
 Read operations (always allowed without approval):
-- Running read-only JIRA CLI actions (`summary`, `ticket`, `rejected`, `reporter`, `tempo`, `verify`, `whoami`, `transitions`)
+- Running read-only JIRA CLI actions (`summary`, `ticket`, `rejected`, `reporter`, `search`, `tempo`, `verify`, `whoami`, `transitions`)
 - Running New Relic operator read actions (applications, violations, NRQL, and related reads)
 - Running Automox operator read actions (orgs, groups, devices, packages, activity, patch summaries, policies)
 - Running Artifactory operator read actions (profiles, status, authentication test, repositories, artifacts, metadata, manifests)
@@ -60,7 +60,7 @@ for the full service inventory.
 
 | Operator | Path | Read actions | Write Gate actions (`--apply`) |
 |----------|------|--------------|--------------------------------|
-| Jira, Tempo, Assets | `ai-worklog service jira` | `summary`, `ticket`, `rejected`, `reporter`, `tempo`, `verify`, `whoami`, `assets-schemas`, `assets-types`, `assets-attributes`, `assets-object`, `assets-search`, `get-ci`, `get-cis`, `boards`, `board`, `backlog`, `transitions` | `log-time`, `comment`, `comment-edit`, `transition`, `close` |
+| Jira, Tempo, Assets | `ai-worklog service jira` | `summary`, `ticket`, `rejected`, `reporter`, `search`, `tempo`, `verify`, `whoami`, `assets-schemas`, `assets-types`, `assets-attributes`, `assets-object`, `assets-search`, `get-ci`, `get-cis`, `boards`, `board`, `backlog`, `transitions` | `log-time`, `comment`, `comment-edit`, `transition`, `close` |
 | New Relic | `ai-worklog service newrelic` | 19 reads, including `applications`, `violations`, `issues`, `nrql`, `entities`, `dashboards`, `alert-policies`, `alert-conditions` | `dashboard-export`, `alert-condition-create`/`-update`, `dashboard-create`, `dashboard-page-create`/`-update`, `dashboard-widget-create`/`-update` |
 | Automox | `ai-worklog service automox` | 14 reads, including `devices`, `policies`, `activity`, `patch-summary` | `policy-run`, `worklet-create`, `policy-delete`, `device-move`, `policy-add-group` |
 | Jenkins | `ai-worklog service jenkins` | 15 reads, including `controllers`, `job`, `artifacts`, `plugins`, `syntax-check`, `access` | `download-artifact`, `job-export`, `run-script`, `plugins install`, `safe-restart`, `access-grant`, `access-revoke` (`admin_actions=true`) |

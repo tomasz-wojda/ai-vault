@@ -1,6 +1,6 @@
 ---
 name: jira-worklog-processor
-version: "1.11.0"
+version: "1.11.1"
 description: >-
   Process JIRA tickets into structured worklog files following a multi-phase
   research-first workflow. Extends devops-daily-protocol with content generation
@@ -134,7 +134,7 @@ response-style directive in `.rules` §5. See
 
 | Tool | Path | Key Commands |
 |------|------|-------------|
-| JIRA CLI | `ai-worklog service jira` | `summary`, `ticket <KEY>`, `rejected`, `reporter <NAME>`, `tempo [DATE]`, `verify [DATE]`, `whoami`, `boards`, `board <BOARD-ID>`, `transitions <KEY>`; Jira Assets reads `assets-schemas`, `assets-types`, `assets-attributes`, `assets-object <KEY>`, `assets-search <IQL>`, and application CIs `get-ci <CI-KEY>`, `get-cis [--env ENV]`; `log-time`, `comment <KEY> (<TEXT...> \| --file PATH)`, `comment-edit <KEY> <COMMENT-ID> (<TEXT...> \| --file PATH)`, `transition <KEY> (--to STATUS \| --transition-id ID)` and `close <KEY>` are dry-run unless Write Gate authorizes `--apply` |
+| JIRA CLI | `ai-worklog service jira` | `summary`, `ticket <KEY>`, `rejected`, `reporter <NAME>`, `search "<JQL>"`, `tempo [DATE]`, `verify [DATE]`, `whoami`, `boards`, `board <BOARD-ID>`, `transitions <KEY>`; Jira Assets reads `assets-schemas`, `assets-types`, `assets-attributes`, `assets-object <KEY>`, `assets-search <IQL>`, and application CIs `get-ci <CI-KEY>`, `get-cis [--env ENV]`; `log-time`, `comment <KEY> (<TEXT...> \| --file PATH)`, `comment-edit <KEY> <COMMENT-ID> (<TEXT...> \| --file PATH)`, `transition <KEY> (--to STATUS \| --transition-id ID)` and `close <KEY>` are dry-run unless Write Gate authorizes `--apply` |
 | New Relic operator | `ai-worklog service newrelic` | Read actions include `profiles`, `applications`, `application <ID>`, `hosts <ID>`, `deployments <ID>`, `violations`, `issues`, `entities`, `dashboards`, `dashboard <GUID>`, `alert-policies`, `alert-policy <ID>`, `alert-conditions`, `alert-condition <ID>`, `nrql`; `dashboard-export`, `alert-condition-create`/`-update`, `dashboard-create`, `dashboard-page-create`/`-update`, and `dashboard-widget-create`/`-update` require Write Gate and `--apply` |
 | Jenkins operator | `ai-worklog service jenkins` | 15 read actions grouped as controller (`controllers`, `health`, `whoami`, `nodes`, `queue`), jobs (`jobs`, `job`, `seed`, `views`), builds (`artifacts`), config (`plugins`, `credentials`, `credential-domains`, `access`) and `syntax-check`; `download-artifact`, `job-export`, `run-script`, `plugins install`, `safe-restart`, `access-grant` and `access-revoke` require Write Gate and `--apply`; `run-script` also requires `run_scripts=true`, and `plugins install`, `safe-restart`, `access-grant` and `access-revoke` require `admin_actions=true` on the controller |
 | Automox operator | `ai-worklog service automox` | 14 read actions including `profiles`, `orgs`, `groups`, `devices`, `device <ID>`, `device-packages`, `activity`, `patch-summary`, `policies`, `policy`, `policy-stats`, `device-queue`; `policy-run`, `worklet-create`, `policy-delete`, `device-move` and `policy-add-group` require Write Gate and `--apply` |
