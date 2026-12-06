@@ -220,7 +220,7 @@ invocation ends with its SRE.log entry (R-31).
 | `.ai-worklog/evidence/*` | `ai-worklog-framework` | Runtime workspace | Investigation and delivery routines |
 | `.ai-worklog/config.json` | User/workspace | `ai-worklog workspace apply` | Framework commands |
 | `syntax_check.groovy` | `jenkins-pipeline-architect` | `jenkins-pipeline-architect` | `jenkins-pipeline-architect` |
-| `tmp/<KEY>/` | `jira-worklog-processor` | `jira-worklog-processor` | All skills |
+| `tmp/tickets/<KEY>/` | `jira-worklog-processor` | `jira-worklog-processor` | All skills |
 | `incidents/<key>/` | `sre-incident-investigation` | `sre-incident-investigation`, written under R-31 without PREVIEW or WAIT | `sre-incident-investigation`, `jira-worklog-processor` |
 | Jenkinsfiles | `jenkins-pipeline-architect` | Workspace/SCM | `jenkins-pipeline-architect` |
 | `vars/*.groovy` | `jenkins-pipeline-architect` | Workspace/SCM | `jenkins-pipeline-architect` |

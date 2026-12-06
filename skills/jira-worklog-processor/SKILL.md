@@ -1,6 +1,6 @@
 ---
 name: jira-worklog-processor
-version: "1.11.1"
+version: "1.12.0"
 description: >-
   Process JIRA tickets into structured worklog files following a multi-phase
   research-first workflow. Extends devops-daily-protocol with content generation
@@ -287,10 +287,10 @@ into DELIVERY STATE and ACTION LOG. Never hand-edit `.ai-worklog/state/*.json`.
 
 For scripts, SSH outputs, plans, data files:
 
-- Create `tmp/<TICKET-KEY>/` folder
-- Name scripts with ticket prefix: `<TICKET-KEY>_description.sh`
-- SSH evidence: `tmp/<TICKET-KEY>/ssh/<role>/manifest.txt`
-- Plans: `tmp/<TICKET-KEY>/plan-description.md`
+- Create `tmp/tickets/<TICKET-KEY>/` folder
+- Put scripts inside the ticket folder: `tmp/tickets/<TICKET-KEY>/description.sh`; never write loose files at the `tmp/` top level
+- SSH evidence: `tmp/tickets/<TICKET-KEY>/ssh/<role>/manifest.txt`
+- Plans: `tmp/tickets/<TICKET-KEY>/plan-description.md`
 - Reference from worklog FINDINGS/ACTION LOG
 
 ## PR Review Workflow
@@ -453,8 +453,8 @@ worklog/YYYY-MM-DD_TICKET-KEY.log              # primary worklog
 worklog/YYYY-MM-DD_TICKET-KEY_jira.log         # raw JIRA dump
 worklog/YYYY-MM-DD_TICKET-KEY_suffix.log       # sub-investigation
 worklog/done/YYYY-MM-DD_TICKET-KEY.log         # archived completed
-tmp/TICKET-KEY/                                # scratch artifacts
-tmp/TICKET-KEY_script.sh                       # standalone scripts
+tmp/tickets/TICKET-KEY/                        # scratch artifacts
+tmp/tickets/TICKET-KEY/script.sh               # standalone scripts
 ```
 
 ## Cross-Ticket References

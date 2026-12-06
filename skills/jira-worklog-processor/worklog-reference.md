@@ -67,27 +67,21 @@ repos/
 
 ```
 tmp/
-├── TICKET-KEY/                         # Per-ticket artifact folders
+├── tickets/TICKET-KEY/                 # Per-ticket artifact folders
 │   ├── ssh/{role}/manifest.txt         #   SSH evidence snapshots
 │   ├── *.sh                            #   Install/verify/collect scripts
 │   ├── *.md                            #   Plans, diffs, prerequisites
 │   └── integrations.d/*.yml            #   Config files for deployment
-├── worklog_skill/                      # Worklog processor skill (source copy)
-├── geralt/                             # NR NRQL facet query results
-├── TVN-cue-*/                          # CUE repo clones (3)
-├── TVN-zoltan-*/                       # Zoltan repo clones (~20)
-├── TICKET-KEY_*.sh                     # Standalone ticket scripts
-├── TICKET-KEY_*.list                   # Data candidate lists
-├── devopsNNN-probe.yaml                # Probe pod manifests
-├── devopsNNN_cmds.txt                  # Session command logs
-├── *_config_crossref.md                # Jenkins config line mapping
-├── plan_*.md                           # Investigation plans
-├── kontoprod2-rightsize.py             # EKS CPU rightsizing report
-├── player-consumer-check.sh            # Resource sweep script
-├── list_tvn_zoltan_codeowners.py       # GitHub CODEOWNERS audit
-├── tickets.log                         # JIRA assigned-ticket snapshot
-├── lambdas.log                         # CWP-4430 lambda investigation
-├── *.csv                               # Data exports (emails, etc.)
+├── PR-reviews/<ticket-or-topic>/       # PR review scratch (pr-review-comments)
+├── jenkins/<controller>/               # Script Console scripts and outputs
+├── services/jenkins/                   # ai-worklog Jenkins downloads (fixed path)
+├── snow/                               # ServiceNow fetches (fixed path)
+├── miro/<BOARD>/                       # Miro exports (fixed path)
+├── journal-turns/                      # Turn payloads (fixed path)
+├── vendors/<service>/                  # Automox, Jira, AWS, Artifactory, NR data
+├── ai-tooling/<topic>/                 # Skill, harness, and memory work
+├── research/<topic>/                   # Non-ticket investigations
+├── tmp/                                # Loose files with no matching rule
 └── *.properties                        # ⚠ Credentials — never commit
 ```
 
@@ -512,7 +506,7 @@ Single current-state block. Update on every significant change.
 
 ```
 CURRENT: <MODE> — <phase description> (YYYY-MM-DD)
-         Spec: tmp/TICKET-KEY/plan-name.md (if applicable)
+         Spec: tmp/tickets/TICKET-KEY/plan-name.md (if applicable)
          Next: <immediate next step>
          Blockers: <list or "none">
 ```
@@ -559,7 +553,7 @@ TIME LOGGED. This serves as the Jira close-out comment source.
 
 ### Folder Structure
 ```
-tmp/TICKET-KEY/
+tmp/tickets/TICKET-KEY/
 ├── ssh/
 │   ├── stage1/manifest.txt
 │   ├── stage2/manifest.txt

@@ -71,7 +71,7 @@ IMPLEMENTATION SUMMARY (Polish, with rollout status table)
 
 **tmp/ artifacts created**:
 ```
-tmp/DEVOPS-796/
+tmp/tickets/DEVOPS-796/
 ├── install-cue-um-flex.sh
 ├── verify-nr.sh
 ├── set-nr-license-stage1.sh
@@ -132,13 +132,13 @@ tmp/DEVOPS-796/
 
 **tmp/ artifacts**:
 ```
-tmp/DEVOPS-233_local_ping.sh      (147 lines)
-tmp/DEVOPS-233_internal_ping.sh   (160 lines)
-tmp/devops233-probe.yaml          (PSS-restricted pod manifest)
-tmp/DEVOPS-233_prod_candidates.list
-tmp/devops233_cmds.txt            (329 lines — session commands)
-tmp/devops233_config_crossref.md  (Jenkins config line mapping)
-tmp/plan_devops233_probe.md       (92 lines — investigation plan)
+tmp/tickets/DEVOPS-233/DEVOPS-233_local_ping.sh      (147 lines)
+tmp/tickets/DEVOPS-233/DEVOPS-233_internal_ping.sh   (160 lines)
+tmp/tickets/DEVOPS-233/devops233-probe.yaml          (PSS-restricted pod manifest)
+tmp/tickets/DEVOPS-233/DEVOPS-233_prod_candidates.list
+tmp/tickets/DEVOPS-233/devops233_cmds.txt            (329 lines — session commands)
+tmp/tickets/DEVOPS-233/devops233_config_crossref.md  (Jenkins config line mapping)
+tmp/tickets/DEVOPS-233/plan_devops233_probe.md       (92 lines — investigation plan)
 ```
 
 **MODE discipline enforced**:
@@ -175,7 +175,7 @@ Every entry must have YYYY-MM-DD (and HH:MM for same-day entries).
 
 ### 4. Vague STATUS
 Bad: "Working on it"
-Good: "MODE: PLAN — Stage1 prerequisites. Spec: tmp/DEVOPS-796/plan.md. Next: G0 checklist. Blockers: NR license."
+Good: "MODE: PLAN — Stage1 prerequisites. Spec: tmp/tickets/DEVOPS-796/plan.md. Next: G0 checklist. Blockers: NR license."
 
 ### 5. Missing cross-references
 When discovery affects another ticket, always note it and reference the worklog path.
