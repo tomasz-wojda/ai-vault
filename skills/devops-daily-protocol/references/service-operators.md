@@ -116,7 +116,7 @@ exposing secrets.
 | Controller | `controllers`, `health`, `whoami`, `nodes`, `queue` | Controller inventory, operating mode, authenticated identity, executor and queue state |
 | Jobs | `jobs`, `job`, `seed`, `views` | Job listing and filtering, one job's status and recent builds, seed-job result, views |
 | Builds | `artifacts`, `download-artifact`, `job-export` | Artifacts of a selected build; download one by exact relative path; export a job's `config.xml` |
-| Config | `plugins`, `credentials`, `credential-domains` | Installed plugins and required-plugin verification, credential metadata, credential domains |
+| Config | `plugins`, `credentials`, `credential-domains` | Installed plugins, required-plugin verification and unused-plugin candidates (`--unused [--deep]`), credential metadata, credential domains |
 | Validation | `syntax-check <files...>` | Validate scripted Jenkinsfiles |
 | Script | `run-script` | Run Groovy in the Script Console from a file, stdin (`-`) or `--script` |
 | Access | `access`, `access-grant`, `access-revoke` | Authorization strategy with roles or matrix entries, filtered by `--user`, `--role TYPE:NAME` or `--item`; add a user to an existing role or matrix permissions; remove a user from a role |
