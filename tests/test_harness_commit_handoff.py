@@ -272,6 +272,25 @@ class RenderingTest(unittest.TestCase):
                 "Valid description.",
             )
 
+    def test_accepts_uppercase_ticket_scope(self):
+        rendered = engine.render_handoff(
+            ["file.txt"],
+            "feat(KD-7172): remove clientSecret from configs",
+            "Valid description.",
+        )
+        title, _ = engine.parse_commit_command(
+            engine.BASH_BLOCK.findall(rendered)[1].strip()
+        )
+        self.assertEqual(title, "feat(KD-7172): remove clientSecret from configs")
+
+    def test_rejects_uppercase_type(self):
+        with self.assertRaises(engine.HandoffError):
+            engine.render_handoff(
+                ["file.txt"],
+                "FEAT(KD-7172): remove clientSecret",
+                "Valid description.",
+            )
+
     def test_rejects_blank_description_paragraph(self):
         with self.assertRaises(engine.HandoffError):
             engine.render_handoff(

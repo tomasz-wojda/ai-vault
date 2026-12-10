@@ -16,7 +16,7 @@ from pathlib import Path
 
 SEMANTIC_TITLE = re.compile(
     r"^(?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)"
-    r"(?:\([a-z0-9._/-]+\))?!?: [^\n]+$"
+    r"(?:\([A-Za-z0-9._/-]+\))?!?: [^\n]+$"
 )
 BASH_BLOCK = re.compile(r"```bash\n(.*?)\n```", re.DOTALL)
 
