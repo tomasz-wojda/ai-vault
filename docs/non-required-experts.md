@@ -1,6 +1,6 @@
 # Non-Required Expert Skills
 
-Status: proposed; `security-audit`, `software-qa-engineer`, and `k8s-networking-sre` implemented
+Status: proposed; `security-audit`, `software-qa-engineer`, `k8s-networking-sre`, and `learning-intent-scanner` implemented
 Created: 2026-10-24
 Scope: `ai-vault` (`skills/`, `skills/manifest.json`)
 
@@ -36,6 +36,7 @@ An expert skill meets all three rules below.
 | `security-audit` | Source-first vulnerability audit and guidance (Cloudflare security-audit-skill); secret handling, dependency CVE triage, IAM and least privilege, container image hardening, CI and infrastructure-as-code security; shipped-artifact evidence through REA |
 | `software-qa-engineer` | Risk-driven verification of changes, PRs and releases; contract, mutation, exploratory and non-functional testing in non-production; deterministic defect reproduction and red-to-green regression tests |
 | `k8s-networking-sre` | Kubernetes production networking SRE guidance and read-only diagnostics: packet paths (veth, VXLAN, kube-proxy, SNAT), MTU/PMTUD, conntrack, CNI/IPAM (Calico, Cilium, VPC CNI), CoreDNS & NodeLocal DNS, Ingress-NGINX/TLS/Gateway API, Istio sidecar/ambient mTLS, NetworkPolicy zero-trust, eBPF drop tracing, and multi-cluster TGW |
+| `learning-intent-scanner` | Opt-in learning companion (`LEARN:` / `LEARN-REPLAY:`): context-seeded delta scanning over worklogs and stabilized incidents, active-outage L6 deferral, 80% ASD-STE100 explanations and editable Learning Contracts, Tutor/Sparring coaching, and evidence-driven historical incident replay |
 | `kubernetes` | Manifests and Helm values, Argo CD sync behaviour, resource requests and limits, probes |
 | `networking` | DNS, TLS certificates, load balancers, firewall and security-group rules |
 | `observability` | New Relic queries, alert thresholds, SLOs |

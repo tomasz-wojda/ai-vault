@@ -78,6 +78,12 @@
       "dir": "k8s-networking-sre",
       "required": false,
       "ides": ["antigravity", "claude", "cursor"]
+    },
+    {
+      "name": "learning-intent-scanner",
+      "dir": "learning-intent-scanner",
+      "required": false,
+      "ides": ["antigravity", "claude", "cursor"]
     }
   ]
 }

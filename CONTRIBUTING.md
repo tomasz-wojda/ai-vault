@@ -73,6 +73,11 @@ Before submitting any contribution:
 - [ ] Keep `triage_lib.py` symptom-routing reference paths aligned with `skills/k8s-networking-sre/references/`
 - [ ] Run the skill's tests with `python3 -m unittest discover -s skills/k8s-networking-sre/tests -p 'test_*.py'`
 
+### Learning Intent Scanner Changes
+
+- [ ] Keep `check_contract.py` and `scan_context.py` aligned with the `LEARNING CONTRACT` schema, 80% ASD-STE100 rules, and active-outage circuit breaker in `skills/learning-intent-scanner/references/`
+- [ ] Run the skill's tests with `python3 -m unittest discover -s skills/learning-intent-scanner/tests -p 'test_*.py'`
+
 ### CI/CD & Tooling (`jenkins-pipeline-architect/`)
 
 - [ ] Run `skills/jenkins-pipeline-architect/scripts/syntax_check.sh` before committing
