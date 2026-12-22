@@ -33,7 +33,8 @@ Submit nothing and record `WITHHELD` with the reason when any of these hold:
 
 | Condition | Reason recorded |
 |-----------|-----------------|
-| A changed file was not reviewed, or a suspicion that could be a Blocker or Regression is still unproven | `incomplete review` |
+| A changed file was not reviewed, the step 2b lens ledger is incomplete, or a suspicion that could be a Blocker or Regression is still unproven | `incomplete review` |
+| Threads were not re-collected in step 11a after the last push, or an unverified fix claim is relied on for the event | `incomplete review` |
 | An earlier Blocker or Regression cannot be re-verified at the pinned SHA | `unknown prior finding` |
 | The head SHA moved after the review was pinned | `stale head <new-sha>` |
 | Any intended inline comment failed to post or verify | `comment failure` |
@@ -64,6 +65,13 @@ repeat inline findings; the inline comments carry the evidence.
 ```
 
 Use `no findings` for `<n> ... inline` when the review produced none.
+
+When Minor notes are not posted inline, as in an `analyze and approve` request,
+carry them in the body instead, within the same 60 words:
+
+```markdown
+**Approve — no inline findings.** Minor: <notes>.
+```
 
 ## Write Gate
 

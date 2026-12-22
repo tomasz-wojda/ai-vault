@@ -72,7 +72,7 @@ tmp/
 │   ├── *.sh                            #   Install/verify/collect scripts
 │   ├── *.md                            #   Plans, diffs, prerequisites
 │   └── integrations.d/*.yml            #   Config files for deployment
-├── PR-reviews/<ticket-or-topic>/       # PR review scratch (pr-review-comments)
+├── <N>-<repository>/                   # PR review scratch (pr-review-comments)
 ├── jenkins/<controller>/               # Script Console scripts and outputs
 ├── services/jenkins/                   # ai-worklog Jenkins downloads (fixed path)
 ├── snow/                               # ServiceNow fetches (fixed path)

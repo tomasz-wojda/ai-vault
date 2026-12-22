@@ -1,6 +1,6 @@
 ---
 name: jira-worklog-processor
-version: "1.12.0"
+version: "1.13.0"
 description: >-
   Process JIRA tickets into structured worklog files following a multi-phase
   research-first workflow. Extends devops-daily-protocol with content generation
@@ -318,6 +318,7 @@ Never mark `[x]` during review. Review marks covered items `[~]` only.
    - Does this change match a checklist item? Candidate for `[~]` (not `[x]`).
    - Are there changes NOT in the plan? Flag as out-of-scope.
    - Are there checklist items NOT covered by the diff? Leave as `[ ]`, flag as missing.
+6a. **Collect threads and apply the review lenses** — run [pr-review-comments](../pr-review-comments/SKILL.md) steps 2a–2b; each lens result feeds `OBSERVATIONS`
 7. **Produce structured review output** — see format below
 8. **WRITE GATE**: Submit the review state through [pr-review-comments](../pr-review-comments/SKILL.md) steps 12–14 — `APPROVE` when no Blocker or Regression is unresolved, otherwise `REQUEST_CHANGES`; record `WITHHELD` when that skill's withhold conditions apply
 9. **WRITE GATE**: Append entry to `PR.log`
@@ -364,7 +365,12 @@ OBSERVATIONS:
   1. Numbered observations about the PR
   2. Risk flags, missing tests, config concerns
   3. Comparison to worklog PROPOSED SOLUTIONS
+  LENSES: full-surface=<done|n/a> shared-surface=<done (<k> consumers)|n/a> threads=<t> (<c> unverified claims) approval=<current|stale <n>|none>
 ```
+
+The `LENSES:` line is the last line of `OBSERVATIONS` in every review entry;
+its fields are defined in
+[review-lenses.md](../pr-review-comments/references/review-lenses.md).
 
 `OBSERVATIONS` is always last of the analysis sections. Anything appended after
 it is a record of action taken, not analysis.

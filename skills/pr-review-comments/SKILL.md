@@ -1,13 +1,14 @@
 ---
 name: pr-review-comments
-version: "1.5.0"
+version: "1.6.0"
 description: >-
   Author concise, evidence-backed GitHub PR review comments, submit a gated
   approve or request-changes review derived from the most severe finding, and
   prepare validated local fixes in the corresponding repos clone. Use when the
   user asks to comment on a PR, post a finding, create a suggested change,
   approve or request changes, or fix a proven review finding locally without
-  committing or pushing.
+  committing or pushing. Also use for analyze-only PR reports, re-reviews
+  after new pushes, and triage of other reviewers' threads.
 ---
 
 # PR Review Comments
@@ -38,11 +39,24 @@ Every finding must clear three bars before it is posted:
 A finding that fails the Proven bar is a suspicion. Report suspicions in chat,
 not on the PR.
 
+## Request modes
+
+| Request | Scope | Remote writes |
+|---------|-------|---------------|
+| `analyze only`, or a bare PR URL | Steps 1–8 with 2a and 2b, then 11a and the report | None. Findings on another author's PR are drafted in the artifact directory and posted only after the user agrees |
+| `analyze and approve`, or `approve` | Full workflow | The request is the user's Write Gate approval for one `APPROVE` at the analyzed head. No Blocker or Regression: submit `APPROVE`, Minor notes in the review body. Blocker or Regression: submit nothing, draft the comments, ask. It never authorizes inline comments or `REQUEST_CHANGES` |
+| Merged PR, or a PR authored by the reviewer | Steps 1–8 with 2a and 2b | None; record `WITHHELD` with the reason |
+
+Every mode runs steps 2a, 2b and 11a and ends `OBSERVATIONS` with the lens
+ledger from [references/review-lenses.md](references/review-lenses.md).
+
 ## Workflow
 
 ```
 - [ ] 1. Load prior context from PR.log
 - [ ] 2. Pin the head SHA
+- [ ] 2a. Collect reviews and threads
+- [ ] 2b. Apply the review lenses
 - [ ] 3. Establish the mechanism from the source
 - [ ] 4. Prove it with a read-only execution
 - [ ] 5. Bound the blast radius
@@ -52,6 +66,7 @@ not on the PR.
 - [ ] 9. Write the body to a file
 - [ ] 10. Post anchored to the line(s)
 - [ ] 11. Re-read and verify the posted comment
+- [ ] 11a. Re-collect threads before reporting
 - [ ] 12. Resolve the review event from the most severe finding
 - [ ] 13. Write Gate the review submission
 - [ ] 14. Submit and verify the review
@@ -65,22 +80,22 @@ Steps 3–11 run once per finding; skip them when the review found nothing.
 
 Keep every PR-review working artifact under:
 
-`<workspace>/tmp/PR-reviews/<ticket-or-topic>/`
+`<workspace>/tmp/<pr-number>-<repository>/`
 
-Never use the system `/tmp` directory. Resolve `<ticket-or-topic>` in this
-order:
+Never use the system `/tmp` directory. Resolve the directory in this order:
 
-1. The uppercase ticket key when the PR resolves to a ticket
-2. A topic-folder name explicitly supplied by the user
-3. `<owner>-<repository>-pr-<number>` when neither is available
+1. An existing `tmp/<pr-number>-*/` directory whose `pr.json` `html_url`
+   equals the PR URL, so a revisited PR keeps one folder
+2. `tmp/<pr-number>-<repository>` otherwise, where `<repository>` is the
+   repository name without the owner
 
 Restrict generated folder names to letters, numbers, dots, underscores, and
 hyphens. Replace every other character run with `-`, then remove leading or
 trailing hyphens. Create the directory once and reuse it throughout the review:
 
 ```bash
-REVIEW_TOPIC="$(printf '%s' "$REVIEW_TOPIC" | LC_ALL=C tr -cs 'A-Za-z0-9._-' '-' | sed 's/^-//;s/-$//')"
-REVIEW_DIR="tmp/PR-reviews/${REVIEW_TOPIC}"
+REPO_SLUG="$(printf '%s' "$REPO_NAME" | LC_ALL=C tr -cs 'A-Za-z0-9._-' '-' | sed 's/^-//;s/-$//')"
+REVIEW_DIR="tmp/${PR_NUMBER}-${REPO_SLUG}"
 mkdir -p -- "$REVIEW_DIR"
 SOURCE_FILE="${REVIEW_DIR}/pr-${PR_NUMBER}-finding-${FINDING_NUMBER}-source.txt"
 COMMENT_FILE="${REVIEW_DIR}/pr-${PR_NUMBER}-finding-${FINDING_NUMBER}-comment.md"
@@ -89,8 +104,9 @@ REVIEW_BODY_FILE="${REVIEW_DIR}/pr-${PR_NUMBER}-review-body.md"
 REVIEW_VERIFY_FILE="${REVIEW_DIR}/pr-${PR_NUMBER}-review-verification.json"
 ```
 
-Run the block from the current ai-worklog workspace root and set `REVIEW_TOPIC`
-from the resolution order first. Do not guess or hardcode an absolute workspace
+Run the block from the current ai-worklog workspace root after checking for an
+existing directory per rule 1; set `PR_NUMBER` and `REPO_NAME` from the PR
+metadata. Do not guess or hardcode an absolute workspace
 path. Keep source snapshots, comment Markdown, fenced `suggestion` content, and
 verification output after posting so the review remains reproducible within
 the same workspace.
@@ -135,7 +151,7 @@ What each part of a prior entry changes about this review:
 |---------------|--------|
 | `POSTED COMMENTS` | Already raised. Do not post again; check whether the author responded |
 | `NOT POSTED` | Already weighed and withheld. Do not re-litigate without new evidence |
-| `OBSERVATIONS` | Analysis already done. Re-verify against the new head SHA rather than redoing it |
+| `OBSERVATIONS` | Re-verify every observation at the new head and re-review the full diff (full-surface lens); a delta review alone never supports a re-approval |
 | `FOLLOW-UP … still open at merge` | A known defect shipped. Likely still present, and precedent for how it was handled |
 | Entries for other PRs, same repo | Recurring patterns and risks the team has already accepted |
 
@@ -150,6 +166,26 @@ author may have pushed since the review started.
 ```bash
 gh pr view <N> --repo <org>/<repo> --json headRefOid,changedFiles,files,state
 ```
+
+### 2a. Collect reviews and threads
+
+Read-only snapshot of every review, review thread and issue comment:
+
+```bash
+python3 repos/ai-vault/skills/pr-review-comments/scripts/pr_threads.py \
+  --repo <org>/<repo> --pr <N> --out "${REVIEW_DIR}/threads"
+```
+
+`threads.md` gives the `Own approval` staleness line, the review table with
+commits behind head, `Fix claims to verify` (replies claiming a fix, marked
+`postdates-head` when newer than the head commit), and threads grouped by
+their own original commit. Exit code 2 means a `gh api` call failed.
+
+### 2b. Apply the review lenses
+
+Apply full-surface, shared-surface, reviewer-thread and approval-staleness
+lenses from [references/review-lenses.md](references/review-lenses.md) and end
+`OBSERVATIONS` with its `LENSES:` ledger line.
 
 ### 3. Establish the mechanism
 
@@ -214,8 +250,12 @@ PY
 ### 8. Check for duplicates
 
 ```bash
-gh api repos/<org>/<repo>/pulls/<N>/comments --jq '.[] | {id, path, line, user: .user.login}'
+gh api --paginate repos/<org>/<repo>/pulls/<N>/comments \
+  --jq '.[] | {id, path, line, original_commit_id, in_reply_to_id, user: .user.login, body: .body[0:200]}'
 ```
+
+`threads.md` from step 2a already lists these; re-run the query only when about
+to post.
 
 This and step 1 catch different things. GitHub shows what is on the PR now,
 including comments from other reviewers; `PR.log` additionally shows what was
@@ -264,6 +304,12 @@ gh api repos/<org>/<repo>/pulls/comments/<comment-id> \
 
 Do not call a comment a one-click suggestion unless the returned body contains
 a valid `suggestion` fence on an addressable diff line or contiguous range.
+
+### 11a. Re-collect before reporting
+
+Re-run the step 2a command into the same directory immediately before step 12
+or the chat report. A moved head means re-analysis under the full-surface lens;
+new threads are assessed before reporting.
 
 ### 12–14. Submit the review state
 
@@ -335,7 +381,8 @@ Give the user the `html_url` permalink, one sentence on the finding, the merge
 recommendation, whether the comment has an applicable one-click suggestion,
 whether a validated local fix was prepared, and the workspace artifact
 directory and comment-file path. Add the verified review state and permalink,
-or the `WITHHELD` reason; the merge recommendation must match it.
+or the `WITHHELD` reason; the merge recommendation must match it. Include the
+`LENSES:` ledger and the own-approval staleness line.
 
 ## Production-ready comment contract
 
@@ -426,6 +473,13 @@ was already weighed and withheld.
 **Calling plain code a suggestion.** A replacement outside the diff hunk is
 useful guidance, but it is not an applicable one-click suggestion.
 
+**Delta-only re-approval.** Reading only the commits since the last review
+misses unchanged lines whose risk changed. Re-approve only after the
+full-surface lens.
+
+**Trusting a fixed reply.** An author reply saying "removed" or "fixed" is a
+claim. Verify it against the head code before reporting the thread resolved.
+
 ## Worked example
 
 Defect: a Slack message under-reports an overflow count.
@@ -482,7 +536,7 @@ Prepare the fix:
 - Local remediation follows the mode and Write Gate protocols. Never commit or
   push.
 - Store PR-review artifacts only under
-  `<workspace>/tmp/PR-reviews/<ticket-or-topic>/`; never use system `/tmp`.
+  `<workspace>/tmp/<pr-number>-<repository>/`; never use system `/tmp`.
 - Never mutate the target system to produce evidence.
 - After posting, record the exchange through
   [worklog-chat-memory](../worklog-chat-memory/SKILL.md) § "Record turn events".

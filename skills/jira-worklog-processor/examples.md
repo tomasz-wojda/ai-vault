@@ -161,6 +161,40 @@ tmp/tickets/DEVOPS-233/plan_devops233_probe.md       (92 lines — investigation
 
 ---
 
+## Example 6: Shared Reusable Workflow Re-review (CWP-15931) — PR Review
+
+**Ticket type**: CI/CD change to a reusable image-build workflow consumed by
+every repository through `@master`. No worklog resolved, so the entry follows
+"Review Without Worklog".
+
+**Diff**: one file, `.github/workflows/docker-image.yaml`. Adds `platforms` and
+an arm64 runner input, native per-arch builds and a merge job; later commits
+pin actions, move expressions into environment variables, and switch platform
+pushes to `--load` plus `docker push` with `read -ra` splitting of
+`build_options`.
+
+**Key patterns used**:
+- Full-surface re-review: the earlier approval covered only a delta
+- Shared-surface consumer enumeration: 50 callers found by code search
+- Pass-through check against real consumer values
+- Threads cited by their own original commit
+- Fix claims verified against the head code
+- Own-approval staleness reported
+
+```
+OBSERVATIONS:
+  1. Blocker: build_options split with read -ra keeps embedded quotes; one
+     consumer passes --build-arg KEY=\"<base64>\" and its Dockerfile decodes it
+  2. Team-specific default: arm64 runner input defaults to one team's pool
+  3. Thread on line 18 (original commit 781bd44d): author reply claims the
+     default was removed; reply postdates head 5903ee37, line 18 unchanged ->
+     unverified
+  4. Own approval on 781bd44d is 4 commits behind head
+  LENSES: full-surface=done shared-surface=done (50 consumers) threads=8 (1 unverified claims) approval=stale 4
+```
+
+---
+
 ## Anti-Patterns to Avoid
 
 ### 1. Skipping FINDINGS before SOLUTIONS
