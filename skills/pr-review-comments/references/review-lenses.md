@@ -73,9 +73,13 @@ Run `scripts/pr_threads.py` in step 2a and again in step 11a. From
 - Give every point raised by another reviewer an assessment: valid,
   pre-existing, or disagreed with a stated reason.
 - Verify every row in `Fix claims to verify` against the head code, for
-  example with a grep of the file at the head SHA. A `postdates-head` claim
-  cannot be in the head commit. Report a claim the code does not support as
-  `unverified`, quoting the claim and the line still present.
+  example with a grep of the file at the head SHA. `postdates-head` means the
+  reply is newer than the head commit's committer date. Committer time is not
+  push time, so the fix may sit in the head commit or in a later push.
+  Re-collect (step 11a) and verify the claimed change in the code at the
+  current head; never infer fixed or unfixed from timestamps. Report a claim
+  the code does not support as `unverified`, quoting the claim and the line
+  still present.
 - New threads that appear between steps 2a and 11a are assessed before the
   report.
 

@@ -187,10 +187,11 @@ OBSERVATIONS:
      consumer passes --build-arg KEY=\"<base64>\" and its Dockerfile decodes it
   2. Team-specific default: arm64 runner input defaults to one team's pool
   3. Thread on line 18 (original commit 781bd44d): author reply claims the
-     default was removed; reply postdates head 5903ee37, line 18 unchanged ->
-     unverified
-  4. Own approval on 781bd44d is 4 commits behind head
-  LENSES: full-surface=done shared-surface=done (50 consumers) threads=8 (1 unverified claims) approval=stale 4
+     default was removed; at head 5903ee37 line 18 was unchanged ->
+     unverified; step 11a re-collection found head ec19ad00 with the default
+     removed -> verified
+  4. Own approval on 781bd44d is 5 commits behind head
+  LENSES: full-surface=done shared-surface=done (50 consumers) threads=8 (0 unverified claims) approval=stale 5
 ```
 
 ---
